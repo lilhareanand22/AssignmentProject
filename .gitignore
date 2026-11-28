@@ -1,0 +1,26 @@
+*.iml
+.gradle
+/local.properties
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+
+# IDE settings
+/.idea/
+
+# Keystores and Sensitive Data
+*.jks
+*.keystore
+*.pem
+*.pk8
+key.properties
+google-services.json
+secrets.properties
+
+# AI and Agent Artifacts
+.artifacts/
+.agents/
+.antigravity/
+.aider*
