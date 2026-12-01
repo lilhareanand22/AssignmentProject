@@ -7,6 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -15,24 +16,29 @@ class PostsViewModel @Inject constructor(
     private val getPostsUseCase: GetPostsUseCase
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<PostsUiState>(PostsUiState.Loading)
-    val uiState: StateFlow<PostsUiState> = _uiState.asStateFlow()
+    private val _state = MutableStateFlow<PostsState>(PostsState.Loading)
+    val state: StateFlow<PostsState> = _state.asStateFlow()
 
     init {
-        loadPosts()
+        onIntent(PostsIntent.LoadPosts)
     }
 
-    fun loadPosts() {
+    fun onIntent(intent: PostsIntent) {
+        when (intent) {
+            PostsIntent.LoadPosts,
+            PostsIntent.Retry -> loadPosts()
+        }
+    }
+
+    private fun loadPosts() {
         viewModelScope.launch {
-            _uiState.value = PostsUiState.Loading
+            _state.update { PostsState.Loading }
             getPostsUseCase().fold(
                 onSuccess = { posts ->
-                    _uiState.value = PostsUiState.Success(posts)
+                    _state.update { PostsState.Success(posts) }
                 },
                 onFailure = { error ->
-                    _uiState.value = PostsUiState.Error(
-                        message = error.message ?: "Unknown error"
-                    )
+                    _state.update { PostsState.Error(error.message ?: "Unknown error") }
                 }
             )
         }

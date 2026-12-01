@@ -4,13 +4,13 @@ import android.ai.assignmentproject.MainDispatcherRule
 import android.ai.assignmentproject.domain.model.Post
 import android.ai.assignmentproject.domain.repository.PostRepository
 import android.ai.assignmentproject.domain.usecase.GetPostsUseCase
-import junit.framework.TestCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PostsViewModelTest {
@@ -30,17 +30,30 @@ class PostsViewModelTest {
 
         advanceUntilIdle()
 
-        assertEquals(PostsUiState.Success(posts), viewModel.uiState.value)
+        assertEquals(PostsState.Success(posts), viewModel.state.value)
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun `shows Unknow error when exception message is null`() = runTest(mainDispatcherRule.testDispatcher){
-        val repository = FakePostRepository(Result.failure((RuntimeException())))
+    fun `shows Unknown error when exception message is null`() = runTest(mainDispatcherRule.testDispatcher) {
+        val repository = FakePostRepository(Result.failure(RuntimeException()))
+        val viewModel = PostsViewModel(GetPostsUseCase(repository))
+
+        advanceUntilIdle()
+
+        assertEquals(PostsState.Error("Unknown error"), viewModel.state.value)
+    }
+
+    @Test
+    fun `Retry intent reloads posts after failure`() = runTest(mainDispatcherRule.testDispatcher) {
+        val posts = listOf(Post(1, 1, "Recovered", "Body"))
+        val repository = FakePostRepository(Result.failure(IOException("Timeout")))
         val viewModel = PostsViewModel(GetPostsUseCase(repository))
         advanceUntilIdle()
-        assertEquals(PostsUiState.Error("Unknown error"), viewModel.uiState.value)
+
+        repository.result = Result.success(posts)
+        viewModel.onIntent(PostsIntent.Retry)
+        advanceUntilIdle()
+
+        assertEquals(PostsState.Success(posts), viewModel.state.value)
     }
-
-
 }

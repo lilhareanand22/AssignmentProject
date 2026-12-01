@@ -28,22 +28,22 @@ fun PostsScreen(
     modifier: Modifier = Modifier,
     viewModel: PostsViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     PostsContent(
-        uiState = uiState,
-        onRetry = viewModel::loadPosts,
+        state = state,
+        onIntent = viewModel::onIntent,
         modifier = modifier
     )
 }
 
 @Composable
 fun PostsContent(
-    uiState: PostsUiState,
-    onRetry: () -> Unit,
+    state: PostsState,
+    onIntent: (PostsIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    when (uiState) {
-        is PostsUiState.Loading -> {
+    when (state) {
+        is PostsState.Loading -> {
             Box(
                 modifier = modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -52,14 +52,14 @@ fun PostsContent(
             }
         }
 
-        is PostsUiState.Success -> {
+        is PostsState.Success -> {
             LazyColumn(
                 modifier = modifier.fillMaxSize(),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(
-                    items = uiState.posts,
+                    items = state.posts,
                     key = { it.id }
                 ) { post ->
                     Card(modifier = Modifier.fillMaxWidth()) {
@@ -81,7 +81,7 @@ fun PostsContent(
             }
         }
 
-        is PostsUiState.Error -> {
+        is PostsState.Error -> {
             Column(
                 modifier = modifier
                     .fillMaxSize()
@@ -90,12 +90,12 @@ fun PostsContent(
                 verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
             ) {
                 Text(
-                    text = uiState.message,
+                    text = state.message,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.error,
                     textAlign = TextAlign.Center
                 )
-                Button(onClick = onRetry) {
+                Button(onClick = { onIntent(PostsIntent.Retry) }) {
                     Text(text = "Retry")
                 }
             }
