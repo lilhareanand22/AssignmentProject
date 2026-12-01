@@ -39,7 +39,7 @@ class PostsViewModelTest {
         val repository = FakePostRepository(Result.failure((RuntimeException())))
         val viewModel = PostsViewModel(GetPostsUseCase(repository))
         advanceUntilIdle()
-        TestCase.assertEquals(PostsUiState.Error("Unknown error"), viewModel.uiState.value)
+        assertEquals(PostsUiState.Error("Unknown error"), viewModel.uiState.value)
     }
 
 
