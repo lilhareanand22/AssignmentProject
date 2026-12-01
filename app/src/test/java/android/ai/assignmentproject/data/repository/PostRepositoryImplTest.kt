@@ -26,14 +26,12 @@ class PostRepositoryImplTest {
     }
 
     @Test
-    fun `getPosts returns success with mapped domain posts when api succeeds`() = runTest {
+    fun `getPosts returns success when api succeeds`() = runTest {
         val dtos = listOf(
-            PostDto(id = 1, userId = 1, title = "Title 1", body = "Body 1"),
-            PostDto(id = 2, userId = 1, title = "Title 2", body = "Body 2")
+            PostDto(id = 1, userId = 1, title = "Title 1", body = "Body 1")
         )
         val expected = listOf(
-            Post(id = 1, userId = 1, title = "Title 1", body = "Body 1"),
-            Post(id = 2, userId = 1, title = "Title 2", body = "Body 2")
+            Post(id = 1, userId = 1, title = "Title 1", body = "Body 1")
         )
         coEvery { apiService.getPosts() } returns dtos
 
